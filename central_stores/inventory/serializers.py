@@ -35,6 +35,14 @@ class DamageReportSerializer(serializers.ModelSerializer):
             'severity': {'required': True}
         }
 
+    def validate(self, data):
+        """Check that damage quantity does not exceed available stock."""
+        item = data['item']
+        quantity = data['quantity']
+        if item.quantity < quantity:
+            raise serializers.ValidationError(f"Damage quantity ({quantity}) exceeds available stock ({item.quantity}).")
+        return data
+
 class DepartmentRequestSerializer(serializers.ModelSerializer):
     item = StockItemSerializer(read_only=True)
     item_id = serializers.PrimaryKeyRelatedField(
